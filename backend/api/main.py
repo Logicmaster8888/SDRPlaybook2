@@ -1,5 +1,5 @@
-from dataclasses import asdict
 from __future__ import annotations
+from dataclasses import asdict
 
 import os
 from pathlib import Path
