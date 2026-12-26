@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import asdict
 from pathlib import Path
 
 from backend.audit.ledger import AuditReceipt, HashChainLedger
@@ -35,10 +36,10 @@ class FileBackedStore:
         for line in self.ledger_path.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if line:
-                entries.append(AuditReceipt.model_validate_json(line))
+                entries.append(AuditReceipt(**json.loads(line)))
         ledger._entries = entries
         return ledger
 
     def append_receipt(self, receipt: AuditReceipt) -> None:
         with self.ledger_path.open("a", encoding="utf-8") as f:
-            f.write(receipt.model_dump_json() + "\n")
+            f.write(json.dumps(asdict(receipt)) + "\n")

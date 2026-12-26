@@ -1,3 +1,4 @@
+from dataclasses import asdict
 from __future__ import annotations
 
 import os
@@ -84,7 +85,7 @@ def evaluate(req: EvaluateRequest) -> dict[str, Any]:
 @app.get("/ledger")
 def get_ledger() -> dict[str, Any]:
     ledger = _get_store().load_ledger()
-    return {"entries": [e.model_dump() for e in ledger._entries]}
+    return {"entries": [asdict(e) for e in ledger._entries]}
 
 
 @app.get("/ledger/verify")
