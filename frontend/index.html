@@ -3,140 +3,151 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SDR Playbook & Certification LMS</title>
+  <title>SDR Playbook LMS — Operator Console</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; margin: 24px; background: #0f172a; color: #e2e8f0; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1180px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; }
-    h1, h2 { margin: 0 0 12px; font-size: 1.1rem; }
-    label { display: block; font-size: 0.82rem; color: #94a3b8; margin-top: 10px; }
-    input, select, textarea { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    button { margin-top: 14px; padding: 9px 14px; border-radius: 6px; border: 0; background: #38bdf8; color: #0f172a; font-weight: 600; cursor: pointer; }
-    button.secondary { background: #475569; color: #f8fafc; margin-left: 8px; }
-    .banner { padding: 12px; border-radius: 8px; background: #0f172a; border: 1px solid #334155; margin-bottom: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    th, td { text-align: left; padding: 6px; border-bottom: 1px solid #334155; }
-    code { color: #7dd3fc; }
+    :root { color-scheme: dark; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 24px; background: #0f172a; color: #e2e8f0; }
+    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; }
+    h1 { margin: 0 0 4px; font-size: 20px; }
+    h2 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: #94a3b8; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, textarea { width: 100%; box-sizing: border-box; background: #0f172a; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 13px; }
+    textarea { min-height: 220px; resize: vertical; }
+    button { background: #2563eb; color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #334155; }
+    button:hover { opacity: .9; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #334155; }
+    .ok { background: #065f46; color: #a7f3d0; }
+    .warn { background: #92400e; color: #fde68a; }
+    .err { background: #991b1b; color: #fecaca; }
+    pre { margin: 10px 0 0; padding: 10px; background: #0f172a; border: 1px solid #334155; border-radius: 6px; overflow-x: auto; font-size: 12px; }
   </style>
 </head>
 <body>
-  <h1>SDR Playbook & Certification LMS — Operator Console</h1>
-  <div class="grid">
+  <div class="wrap">
     <div class="card">
-      <h2>Readiness Gate Evaluation</h2>
-      <form id="evalForm">
-        <div class="row">
-          <label>User ID <input name="user_id" value="sdr_01" required /></label>
-          <label>Syllabus Version <input name="syllabus" value="2026.12.4" required /></label>
-        </div>
-        <div class="row">
-          <label>Ramp Day <input type="number" name="ramp_day" value="45" /></label>
-          <label>Calls Today <input type="number" name="calls_today" value="60" /></label>
-        </div>
-        <div class="row">
-          <label>Emails Today <input type="number" name="emails_today" value="125" /></label>
-          <label>LinkedIn 7d <input type="number" name="linkedin_rolling_7d" value="120" /></label>
-        </div>
-        <div class="row">
-          <label>Meetings / Wk <input type="number" name="meetings_this_week" value="2" /></label>
-          <label>Show Rate <input type="number" step="0.01" name="show_rate" value="0.78" /></label>
-        </div>
-        <div class="row">
-          <label>Rubric Avg <input type="number" step="0.1" name="rubric_avg" value="3.9" /></label>
-          <label>ARKP Syllabus <input name="arkp_syllabus" value="2026.12.4" /></label>
-        </div>
-        <div class="row">
-          <label>Attempt ID <input name="attempt_id" value="att_201" /></label>
-          <label>Idempotency Key <input name="idempotency_key" value="idem_201" /></label>
-        </div>
-        <label>Payload Text <textarea name="payload_text" rows="2">Clean outbound draft.</textarea></label>
-        <div class="row">
-          <label>HITL Approved
-            <select name="has_hitl_approval"><option value="true">true</option><option value="false">false</option></select>
-          </label>
-          <label>Suppression Clean
-            <select name="suppression_clean"><option value="true">true</option><option value="false">false</option></select>
-          </label>
-        </div>
-        <button type="submit">Evaluate Readiness</button>
-        <button type="button" class="secondary" id="verifyBtn">Verify Chain</button>
-      </form>
+      <h1>SDR Playbook LMS — Operator Console</h1>
+      <div class="row" style="margin-top:10px">
+        <input id="apiKey" type="password" placeholder="X-API-Key (stored in sessionStorage only)" style="flex:1; min-width:260px" />
+        <button id="saveKey">Save Key</button>
+        <button id="verifyBtn" class="secondary">Verify Ledger</button>
+        <button id="ledgerBtn" class="secondary">Load Ledger</button>
+        <span id="healthBadge" class="badge">checking…</span>
+        <span id="verifyBadge" class="badge">ledger: unknown</span>
+      </div>
     </div>
 
     <div class="card">
-      <h2>Decision & Audit Ledger</h2>
-      <div id="banner" class="banner">Submit an evaluation to inspect tier, scope, and chain status.</div>
-      <table>
-        <thead><tr><th>Seq</th><th>Type</th><th>Prev</th><th>Hash</th></tr></thead>
-        <tbody id="ledgerBody"></tbody>
-      </table>
+      <h2>Evaluate Submission (POST /evaluate)</h2>
+      <textarea id="payload"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button id="evalBtn">Run Evaluate</button>
+        <span id="replayBadge" class="badge">no run yet</span>
+        <span id="tierBadge" class="badge">tier: —</span>
+      </div>
+      <pre id="evalOut">{}</pre>
+    </div>
+
+    <div class="card">
+      <h2>Audit Ledger (GET /ledger)</h2>
+      <pre id="ledgerOut">Click "Load Ledger" (requires X-API-Key).</pre>
     </div>
   </div>
-  <script>
-    const banner = document.getElementById("banner");
-    const ledgerBody = document.getElementById("ledgerBody");
 
-    async function refreshLedger() {
-      const [res, ver] = await Promise.all([fetch("/ledger"), fetch("/ledger/verify")]);
-      const data = await res.json();
-      const v = await ver.json();
-      ledgerBody.innerHTML = (data.entries || []).map(e =>
-        `<tr><td>${e.seq ?? ""}</td><td>${e.event_type ?? ""}</td><td><code>${String(e.prev_hash || "").slice(0,10)}</code></td><td><code>${String(e.event_hash || "").slice(0,10)}</code></td></tr>`
-      ).join("");
-      if (!v.valid) {
-        banner.innerHTML = `<strong>Chain Invalid</strong> at seq <code>${v.bad_seq}</code>`;
+  <script>
+    const defaultPayload = {
+      user_id: "sdr_console_demo",
+      active_syllabus_version: "2026.12.4",
+      telemetry: {
+        ramp_day: 45, calls_today: 60, emails_today: 125,
+        linkedin_rolling_7d: 120, meetings_this_week: 2,
+        show_rate: 0.78, rubric_avg: 3.9
+      },
+      arkp: {
+        arkp_id: "arkp_console_1", version: "1.0.0",
+        syllabus_version: "2026.12.4",
+        allowed_ai_scope: "workflow.autonomous_scoped"
+      },
+      submission: {
+        attempt_id: "att_console_1", idempotency_key: "idem_console_1",
+        current_scope: "workflow.autonomous_scoped",
+        payload_text: "Clean outbound draft.",
+        has_hitl_approval: true, schema_valid: true, suppression_clean: true
+      }
+    };
+
+    const apiKeyEl = document.getElementById("apiKey");
+    const payloadEl = document.getElementById("payload");
+    const evalOut = document.getElementById("evalOut");
+    const ledgerOut = document.getElementById("ledgerOut");
+    const healthBadge = document.getElementById("healthBadge");
+    const verifyBadge = document.getElementById("verifyBadge");
+    const replayBadge = document.getElementById("replayBadge");
+    const tierBadge = document.getElementById("tierBadge");
+
+    apiKeyEl.value = sessionStorage.getItem("sdr_api_key") || "";
+    payloadEl.value = JSON.stringify(defaultPayload, null, 2);
+
+    const headers = () => {
+      const h = { "Content-Type": "application/json" };
+      const k = apiKeyEl.value.trim();
+      if (k) h["X-API-Key"] = k;
+      return h;
+    };
+
+    document.getElementById("saveKey").onclick = () => {
+      sessionStorage.setItem("sdr_api_key", apiKeyEl.value.trim());
+    };
+
+    async function checkHealth() {
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        healthBadge.textContent = `api: ${data.status} (${data.active_syllabus_version})`;
+        healthBadge.className = "badge ok";
+      } catch {
+        healthBadge.textContent = "api: offline";
+        healthBadge.className = "badge err";
       }
     }
 
-    document.getElementById("evalForm").addEventListener("submit", async (ev) => {
-      ev.preventDefault();
-      const f = new FormData(ev.target);
-      const body = {
-        user_id: f.get("user_id"),
-        active_syllabus_version: f.get("syllabus"),
-        telemetry: {
-          ramp_day: Number(f.get("ramp_day")),
-          calls_today: Number(f.get("calls_today")),
-          emails_today: Number(f.get("emails_today")),
-          linkedin_rolling_7d: Number(f.get("linkedin_rolling_7d")),
-          meetings_this_week: Number(f.get("meetings_this_week")),
-          show_rate: Number(f.get("show_rate")),
-          rubric_avg: Number(f.get("rubric_avg")),
-        },
-        arkp: {
-          arkp_id: "arkp_ui",
-          version: "1.0.0",
-          syllabus_version: f.get("arkp_syllabus"),
-          allowed_ai_scope: "workflow.autonomous_scoped",
-        },
-        submission: {
-          attempt_id: f.get("attempt_id"),
-          idempotency_key: f.get("idempotency_key"),
-          current_scope: "workflow.autonomous_scoped",
-          payload_text: f.get("payload_text"),
-          has_hitl_approval: f.get("has_hitl_approval") === "true",
-          schema_valid: true,
-          suppression_clean: f.get("suppression_clean") === "true",
-        },
-      };
+    document.getElementById("verifyBtn").onclick = async () => {
+      const res = await fetch("/ledger/verify");
+      const data = await res.json();
+      verifyBadge.textContent = data.valid ? "ledger: valid" : `ledger: BAD seq=${data.bad_seq}`;
+      verifyBadge.className = data.valid ? "badge ok" : "badge err";
+    };
+
+    document.getElementById("evalBtn").onclick = async () => {
       const res = await fetch("/evaluate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        headers: headers(),
+        body: payloadEl.value
       });
-      const out = await res.json();
-      banner.innerHTML = `Tier: <strong>${out.tier_code}</strong> · Scope: <code>${out.active_scope}</code> · Chain: <strong>${out.chain_valid ? "VALID" : "BROKEN"}</strong><br/>Breaches: <code>${JSON.stringify(out.breaches)}</code>`;
-      await refreshLedger();
-    });
+      const replay = res.headers.get("x-idempotent-replay");
+      const data = await res.json();
+      evalOut.textContent = JSON.stringify(data, null, 2);
+      if (res.ok) {
+        replayBadge.textContent = replay === "true" ? "REPLAY (cached)" : "FRESH (appended)";
+        replayBadge.className = replay === "true" ? "badge warn" : "badge ok";
+        tierBadge.textContent = `tier: ${data.tier_code}`;
+        tierBadge.className = "badge ok";
+      } else {
+        replayBadge.textContent = `HTTP ${res.status}`;
+        replayBadge.className = "badge err";
+        tierBadge.textContent = "tier: —";
+        tierBadge.className = "badge";
+      }
+    };
 
-    document.getElementById("verifyBtn").addEventListener("click", async () => {
-      const res = await fetch("/ledger/verify");
-      const v = await res.json();
-      banner.innerHTML = `Ledger Verification: <strong>${v.valid ? "VALID" : "INVALID"}</strong> (bad_seq: <code>${v.bad_seq}</code>)`;
-    });
+    document.getElementById("ledgerBtn").onclick = async () => {
+      const res = await fetch("/ledger", { headers: headers() });
+      const data = await res.json();
+      ledgerOut.textContent = JSON.stringify(data, null, 2);
+    };
 
-    refreshLedger();
+    checkHealth();
   </script>
 </body>
 </html>
