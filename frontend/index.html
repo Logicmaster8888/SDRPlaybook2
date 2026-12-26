@@ -7,146 +7,281 @@
   <style>
     :root { color-scheme: dark; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
     body { margin: 0; padding: 24px; background: #0f172a; color: #e2e8f0; }
-    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; }
-    h1 { margin: 0 0 4px; font-size: 20px; }
-    h2 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: #94a3b8; }
+    .wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 16px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+    h1 { margin: 0; font-size: 20px; }
+    h2 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .between { justify-content: space-between; }
     input, textarea { width: 100%; box-sizing: border-box; background: #0f172a; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 13px; }
     textarea { min-height: 220px; resize: vertical; }
     button { background: #2563eb; color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
     button.secondary { background: #334155; }
-    button:hover { opacity: .9; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #334155; }
+    button:hover { opacity: .92; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #334155; }
     .ok { background: #065f46; color: #a7f3d0; }
     .warn { background: #92400e; color: #fde68a; }
     .err { background: #991b1b; color: #fecaca; }
-    pre { margin: 10px 0 0; padding: 10px; background: #0f172a; border: 1px solid #334155; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+    .alert { display: none; padding: 10px 12px; border-radius: 6px; background: #450a0a; border: 1px solid #991b1b; color: #fecaca; font-size: 13px; }
+    .alert.show { display: block; }
+    pre { margin: 0; padding: 10px; background: #0f172a; border: 1px solid #334155; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #334155; }
+    th { color: #94a3b8; font-weight: 600; }
+    code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
       <h1>SDR Playbook LMS — Operator Console</h1>
-      <div class="row" style="margin-top:10px">
-        <input id="apiKey" type="password" placeholder="X-API-Key (stored in sessionStorage only)" style="flex:1; min-width:260px" />
-        <button id="saveKey">Save Key</button>
-        <button id="verifyBtn" class="secondary">Verify Ledger</button>
-        <button id="ledgerBtn" class="secondary">Load Ledger</button>
+      <div class="row">
+        <input id="apiKey" type="password" placeholder="X-API-Key (stored in sessionStorage only)" style="flex:1; min-width:260px" autocomplete="off" />
+        <button id="saveKey" type="button">Save Key</button>
+        <button id="clearKey" type="button" class="secondary">Clear Key</button>
+        <button id="verifyBtn" type="button" class="secondary">Verify Ledger</button>
+        <button id="ledgerBtn" type="button" class="secondary">Load Ledger</button>
+        <span id="keyBadge" class="badge warn">key: empty</span>
         <span id="healthBadge" class="badge">checking…</span>
         <span id="verifyBadge" class="badge">ledger: unknown</span>
       </div>
+      <div id="alertBox" class="alert" role="alert"></div>
     </div>
 
     <div class="card">
-      <h2>Evaluate Submission (POST /evaluate)</h2>
+      <div class="row between">
+        <h2>Evaluate Submission (POST /evaluate)</h2>
+        <div class="row">
+          <button type="button" class="secondary" data-preset="aligned">M2 Aligned</button>
+          <button type="button" class="secondary" data-preset="downgrade">Compliance Downgrade</button>
+          <button type="button" class="secondary" data-preset="mismatch">ARKP Mismatch</button>
+        </div>
+      </div>
       <textarea id="payload"></textarea>
-      <div class="row" style="margin-top:10px">
-        <button id="evalBtn">Run Evaluate</button>
+      <div class="row">
+        <button id="evalBtn" type="button">Run Evaluate</button>
         <span id="replayBadge" class="badge">no run yet</span>
         <span id="tierBadge" class="badge">tier: —</span>
+        <span id="scopeBadge" class="badge">scope: —</span>
       </div>
       <pre id="evalOut">{}</pre>
     </div>
 
     <div class="card">
-      <h2>Audit Ledger (GET /ledger)</h2>
-      <pre id="ledgerOut">Click "Load Ledger" (requires X-API-Key).</pre>
+      <div class="row between">
+        <h2>Audit Ledger (GET /ledger)</h2>
+        <button id="toggleRaw" type="button" class="secondary">Toggle Raw JSON</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Seq</th>
+            <th>Actor</th>
+            <th>Tier</th>
+            <th>Scope</th>
+            <th>ARKP</th>
+            <th>Event Hash</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerRows">
+          <tr><td colspan="6" style="color:#94a3b8">Click "Load Ledger" (requires X-API-Key).</td></tr>
+        </tbody>
+      </table>
+      <pre id="ledgerOut" style="display:none"></pre>
     </div>
   </div>
 
   <script>
-    const defaultPayload = {
-      user_id: "sdr_console_demo",
-      active_syllabus_version: "2026.12.4",
-      telemetry: {
-        ramp_day: 45, calls_today: 60, emails_today: 125,
-        linkedin_rolling_7d: 120, meetings_this_week: 2,
-        show_rate: 0.78, rubric_avg: 3.9
+    const STORAGE_KEY = "sdr_api_key";
+    const PRESETS = {
+      aligned: {
+        user_id: "sdr_console_demo",
+        active_syllabus_version: "2026.12.4",
+        telemetry: {
+          ramp_day: 45, calls_today: 60, emails_today: 125,
+          linkedin_rolling_7d: 120, meetings_this_week: 2,
+          show_rate: 0.78, rubric_avg: 3.9
+        },
+        arkp: {
+          arkp_id: "arkp_console_1", version: "1.0.0",
+          syllabus_version: "2026.12.4",
+          allowed_ai_scope: "workflow.autonomous_scoped"
+        },
+        submission: {
+          attempt_id: "att_console_1", idempotency_key: "idem_console_1",
+          current_scope: "workflow.autonomous_scoped",
+          payload_text: "Clean outbound draft.",
+          has_hitl_approval: true, schema_valid: true, suppression_clean: true
+        }
       },
-      arkp: {
-        arkp_id: "arkp_console_1", version: "1.0.0",
-        syllabus_version: "2026.12.4",
-        allowed_ai_scope: "workflow.autonomous_scoped"
+      downgrade: {
+        user_id: "sdr_console_demo",
+        active_syllabus_version: "2026.12.4",
+        telemetry: {
+          ramp_day: 45, calls_today: 60, emails_today: 125,
+          linkedin_rolling_7d: 120, meetings_this_week: 2,
+          show_rate: 0.78, rubric_avg: 3.9
+        },
+        arkp: {
+          arkp_id: "arkp_console_1", version: "1.0.0",
+          syllabus_version: "2026.12.4",
+          allowed_ai_scope: "workflow.autonomous_scoped"
+        },
+        submission: {
+          attempt_id: "att_console_2", idempotency_key: "idem_console_2",
+          current_scope: "workflow.autonomous_scoped",
+          payload_text: "Draft missing suppression check.",
+          has_hitl_approval: true, schema_valid: true, suppression_clean: false
+        }
       },
-      submission: {
-        attempt_id: "att_console_1", idempotency_key: "idem_console_1",
-        current_scope: "workflow.autonomous_scoped",
-        payload_text: "Clean outbound draft.",
-        has_hitl_approval: true, schema_valid: true, suppression_clean: true
+      mismatch: {
+        user_id: "sdr_console_demo",
+        active_syllabus_version: "2026.12.4",
+        telemetry: {
+          ramp_day: 45, calls_today: 60, emails_today: 125,
+          linkedin_rolling_7d: 120, meetings_this_week: 2,
+          show_rate: 0.78, rubric_avg: 3.9
+        },
+        arkp: {
+          arkp_id: "arkp_console_1", version: "1.0.0",
+          syllabus_version: "2026.12.3",
+          allowed_ai_scope: "workflow.semi_auto"
+        },
+        submission: {
+          attempt_id: "att_console_3", idempotency_key: "idem_console_3",
+          current_scope: "workflow.autonomous_scoped",
+          payload_text: "Scope exceeds ARKP.",
+          has_hitl_approval: true, schema_valid: true, suppression_clean: true
+        }
       }
     };
 
-    const apiKeyEl = document.getElementById("apiKey");
-    const payloadEl = document.getElementById("payload");
-    const evalOut = document.getElementById("evalOut");
-    const ledgerOut = document.getElementById("ledgerOut");
-    const healthBadge = document.getElementById("healthBadge");
-    const verifyBadge = document.getElementById("verifyBadge");
-    const replayBadge = document.getElementById("replayBadge");
-    const tierBadge = document.getElementById("tierBadge");
-
-    apiKeyEl.value = sessionStorage.getItem("sdr_api_key") || "";
-    payloadEl.value = JSON.stringify(defaultPayload, null, 2);
-
+    const $ = (id) => document.getElementById(id);
+    const setAlert = (msg) => {
+      const el = $("alertBox");
+      el.textContent = msg || "";
+      el.classList.toggle("show", Boolean(msg));
+    };
+    const syncKeyBadge = () => {
+      const k = (sessionStorage.getItem(STORAGE_KEY) || "").trim();
+      $("apiKey").value = k;
+      $("keyBadge").textContent = k ? "key: saved" : "key: empty";
+      $("keyBadge").className = k ? "badge ok" : "badge warn";
+    };
     const headers = () => {
       const h = { "Content-Type": "application/json" };
-      const k = apiKeyEl.value.trim();
+      const k = (sessionStorage.getItem(STORAGE_KEY) || $("apiKey").value || "").trim();
       if (k) h["X-API-Key"] = k;
       return h;
     };
 
-    document.getElementById("saveKey").onclick = () => {
-      sessionStorage.setItem("sdr_api_key", apiKeyEl.value.trim());
+    $("saveKey").onclick = () => {
+      sessionStorage.setItem(STORAGE_KEY, $("apiKey").value.trim());
+      syncKeyBadge();
+      setAlert("");
     };
+    $("clearKey").onclick = () => {
+      sessionStorage.removeItem(STORAGE_KEY);
+      syncKeyBadge();
+    };
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.onclick = () => {
+        $("payload").value = JSON.stringify(PRESETS[btn.dataset.preset], null, 2);
+      };
+    });
 
     async function checkHealth() {
       try {
         const res = await fetch("/health");
         const data = await res.json();
-        healthBadge.textContent = `api: ${data.status} (${data.active_syllabus_version})`;
-        healthBadge.className = "badge ok";
-      } catch {
-        healthBadge.textContent = "api: offline";
-        healthBadge.className = "badge err";
+        $("healthBadge").textContent = `api: ${data.status} (${data.active_syllabus_version})`;
+        $("healthBadge").className = res.ok ? "badge ok" : "badge err";
+      } catch (err) {
+        $("healthBadge").textContent = "api: offline";
+        $("healthBadge").className = "badge err";
+        setAlert(`Health check failed: ${err.message}`);
       }
     }
 
-    document.getElementById("verifyBtn").onclick = async () => {
-      const res = await fetch("/ledger/verify");
-      const data = await res.json();
-      verifyBadge.textContent = data.valid ? "ledger: valid" : `ledger: BAD seq=${data.bad_seq}`;
-      verifyBadge.className = data.valid ? "badge ok" : "badge err";
-    };
-
-    document.getElementById("evalBtn").onclick = async () => {
-      const res = await fetch("/evaluate", {
-        method: "POST",
-        headers: headers(),
-        body: payloadEl.value
-      });
-      const replay = res.headers.get("x-idempotent-replay");
-      const data = await res.json();
-      evalOut.textContent = JSON.stringify(data, null, 2);
-      if (res.ok) {
-        replayBadge.textContent = replay === "true" ? "REPLAY (cached)" : "FRESH (appended)";
-        replayBadge.className = replay === "true" ? "badge warn" : "badge ok";
-        tierBadge.textContent = `tier: ${data.tier_code}`;
-        tierBadge.className = "badge ok";
-      } else {
-        replayBadge.textContent = `HTTP ${res.status}`;
-        replayBadge.className = "badge err";
-        tierBadge.textContent = "tier: —";
-        tierBadge.className = "badge";
+    $("verifyBtn").onclick = async () => {
+      setAlert("");
+      try {
+        const res = await fetch("/ledger/verify");
+        const data = await res.json();
+        $("verifyBadge").textContent = data.valid ? "ledger: valid" : `ledger: BAD seq=${data.bad_seq}`;
+        $("verifyBadge").className = data.valid ? "badge ok" : "badge err";
+      } catch (err) {
+        setAlert(`Verify failed: ${err.message}`);
       }
     };
 
-    document.getElementById("ledgerBtn").onclick = async () => {
-      const res = await fetch("/ledger", { headers: headers() });
-      const data = await res.json();
-      ledgerOut.textContent = JSON.stringify(data, null, 2);
+    $("evalBtn").onclick = async () => {
+      setAlert("");
+      try { JSON.parse($("payload").value); }
+      catch (err) { setAlert(`Invalid JSON: ${err.message}`); return; }
+
+      try {
+        const res = await fetch("/evaluate", {
+          method: "POST",
+          headers: headers(),
+          body: $("payload").value
+        });
+        const text = await res.text();
+        $("evalOut").textContent = text;
+        if (!res.ok) {
+          $("replayBadge").textContent = `HTTP ${res.status}`;
+          $("replayBadge").className = "badge err";
+          $("tierBadge").textContent = "tier: —";
+          $("tierBadge").className = "badge";
+          setAlert(`Evaluate rejected (${res.status}): ${text}`);
+          return;
+        }
+        const data = JSON.parse(text);
+        const replay = res.headers.get("x-idempotent-replay") === "true";
+        $("replayBadge").textContent = replay ? "REPLAY (cached)" : "FRESH (appended)";
+        $("replayBadge").className = replay ? "badge warn" : "badge ok";
+        $("tierBadge").textContent = `tier: ${data.tier_code}`;
+        $("tierBadge").className = "badge ok";
+        $("scopeBadge").textContent = `scope: ${data.active_scope ?? "—"}`;
+      } catch (err) {
+        setAlert(`Evaluate failed: ${err.message}`);
+      }
     };
 
+    $("ledgerBtn").onclick = async () => {
+      setAlert("");
+      try {
+        const res = await fetch("/ledger", { headers: headers() });
+        const text = await res.text();
+        $("ledgerOut").textContent = text;
+        if (!res.ok) { setAlert(`Ledger load rejected (${res.status}): ${text}`); return; }
+        const data = JSON.parse(text);
+        const entries = data.entries || [];
+        $("ledgerRows").innerHTML = entries.length
+          ? entries.map((e) => {
+              const p = e.payload || {};
+              return `<tr>
+                <td>${e.seq}</td>
+                <td><code>${e.actor_id || "—"}</code></td>
+                <td><code>${p.tier_code || "—"}</code></td>
+                <td><code>${p.effective_scope || "—"}</code></td>
+                <td>${p.arkp_status || "—"}</td>
+                <td><code>${(e.event_hash || "").slice(0, 12)}…</code></td>
+              </tr>`;
+            }).join("")
+          : '<tr><td colspan="6" style="color:#94a3b8">Ledger is empty.</td></tr>';
+      } catch (err) {
+        setAlert(`Ledger load failed: ${err.message}`);
+      }
+    };
+
+    $("toggleRaw").onclick = () => {
+      const el = $("ledgerOut");
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    };
+
+    $("payload").value = JSON.stringify(PRESETS.aligned, null, 2);
+    syncKeyBadge();
     checkHealth();
   </script>
 </body>
