@@ -1,0 +1,53 @@
+{
+  "playbook_name": "SDR Playbook & Certification LMS",
+  "policy_version": "2026.12.4",
+  "full_ramp": {
+    "calls_per_day": 120,
+    "emails_per_day": 250,
+    "linkedin_touches_per_week": 200,
+    "meetings_per_week": 4,
+    "target_show_rate": 0.75
+  },
+  "artifact_gates": {
+    "require_pdf_sha256": true,
+    "require_arkp_version_match": true,
+    "require_idempotency_key": true,
+    "require_pii_redaction": true
+  },
+  "tiers": [
+    {
+      "code": "M1_SANDBOX",
+      "day_range": [1, 30],
+      "calls_day": 40,
+      "emails_day": 75,
+      "linkedin_wk": 75,
+      "meetings_wk": 0,
+      "ai_scope": "ai.draft",
+      "min_rubric": 3.5
+    },
+    {
+      "code": "M2_HALF_QUOTA",
+      "day_range": [31, 60],
+      "calls_day": 60,
+      "emails_day": 125,
+      "linkedin_wk": 125,
+      "meetings_wk": 2,
+      "ai_scope": "workflow.semi_auto",
+      "min_rubric": 3.75
+    },
+    {
+      "code": "M3_FULL_RAMP",
+      "day_range": [61, 90],
+      "calls_day": 120,
+      "emails_day": 250,
+      "linkedin_wk": 200,
+      "meetings_wk": 4,
+      "ai_scope": "workflow.autonomous_scoped",
+      "min_rubric": 3.75
+    }
+  ],
+  "on_breach": {
+    "compliance_or_schema": "downgrade_scope:ai.draft",
+    "handoff_hygiene": "flag:handoff_hygiene_warning"
+  }
+}
