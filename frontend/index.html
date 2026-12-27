@@ -29,7 +29,8 @@
     th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #334155; }
     th { color: #94a3b8; font-weight: 600; }
     code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; }
-  </style>
+  .hdr-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}.hdr-row > *{min-width:0}
+</style>
 </head>
 <body>
   <div class="wrap">
@@ -236,7 +237,7 @@
           setAlert(`Evaluate rejected (${res.status}): ${text}`);
           return;
         }
-        const data = JSON.parse(text);
+        let data = {}; try { data = JSON.parse(text); } catch { setAlert(`Invalid JSON response (${res.status})`); return; }
         const replay = res.headers.get("x-idempotent-replay") === "true";
         $("replayBadge").textContent = replay ? "REPLAY (cached)" : "FRESH (appended)";
         $("replayBadge").className = replay ? "badge warn" : "badge ok";
